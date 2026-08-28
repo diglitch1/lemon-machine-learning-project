@@ -1,5 +1,4 @@
 data/lemon-dataset
-requirements.txt
 *.csv
 *.xls
 *.xlsx
