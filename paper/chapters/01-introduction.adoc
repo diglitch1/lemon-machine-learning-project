@@ -1,4 +1,36 @@
-// 1. What will the reader have built at the end?
-// 2. Why Keras?
-// 3. What do they need? (Python 3.12, TensorFlow, scikit-learn, pandas, matplotlib)
-// 4. Link to your GitHub repo
+When life gives you lemons, build a CNN.
+
+In this guide we will do exactly that.
+We will build and train a convolutional neural network (CNN), a type of neural network that is often used for images.
+At the end, you will have a model that looks at a photo of a lemon and decides whether it looks healthy or has a visible defect, like mould or a blemish.
+
+To train it, we will use the lemon dataset, which contains 2,690 photos of real lemons.
+Why I chose this dataset, and why it is trickier than it looks, is explained in <<Understanding the Data>>.
+
+This guide is for beginners.
+You should know some basic Python, but you don't need any experience with neural networks.
+
+=== Why Keras?
+
+Keras is a Python library for building neural networks.
+It runs on top of TensorFlow, which does the heavy calculations in the background.
+
+You could also write everything in TensorFlow directly, but then you would have to take care of many more details yourself.
+With Keras, you stack the layers of your network on top of each other, almost like building blocks, and training starts with a single function call.
+This makes it a good choice for a first CNN.
+
+=== What You Need
+
+* Python 3.12
+* A code editor that can open Jupyter notebooks, for example VS Code
+* These Python libraries:
+** `tensorflow`, which already includes Keras
+** `scikit-learn` for splitting the data and checking the results
+** `pandas` for working with tables
+** `matplotlib` for drawing images and charts
+** `pillow` for opening a single photo
+
+You don't need a graphics card.
+I trained the model on a normal laptop, and it only took a few minutes.
+
+// TODO: add the link to the GitHub repo once it is public
