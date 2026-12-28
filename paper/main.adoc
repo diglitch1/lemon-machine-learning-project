@@ -1,0 +1,162 @@
+= Starter Guide to Keras: Training Your First CNN
+// TODO: your full name on the next line
+Your Name
+:toc:
+:toclevels: 2
+:source-highlighter: rouge
+
+// Lines starting with // are notes for you. They never show up in the PDF.
+
+== Introduction
+
+// 1. What will the reader have built at the end?
+// 2. Why Keras?
+// 3. What do they need? (Python 3.12, TensorFlow, scikit-learn, pandas, matplotlib)
+// 4. Link to your GitHub repo
+
+== What Is a CNN?
+
+// 1. Why are images hard? (180 x 180 x 3 = 97,200 numbers per photo)
+// 2. What does a convolution do?
+// 3. What does pooling do?
+
+== Understanding the Data
+
+Most CNN tutorials use clean datasets, and MNIST is a classic.
+In this project, however, we will use the https://github.com/softwaremill/lemon-dataset[lemon dataset].
+This dataset was made to tackle the problem of fruit quality control.
+Although it looks promising at first glance, it isn't as good as it seems, but we will cross that bridge when we come to it.
+
+=== Understanding the Data
+
+To understand why I did what I did, we will take a look at what the data looks like.
+
+==== Reading the Image File Name
+
+Take `images/0003_A_V_165_A.jpg` as an example.
+The first number, `0003`, is an ID for the physical lemon.
+The parts after it describe the individual shot, such as the angle (`165`) and the position of the photo (the last `A`).
+
+Each lemon was photographed multiple times, from different angles and in various lighting conditions.
+A single fruit therefore generated around 77 images on average.
+In reality, there are only 35 lemons, which generated 2,690 images.
+
+==== Understanding the Annotations
+
+There are a total of 33,753 annotations.
+The annotation scheme is harder to use than it looks.
+It mixes three different kinds of labels together, which we have to untangle before we can use it.
+
+.Number of annotations per category
+[cols="1,3,2",options="header"]
+|===
+|ID |Category |Annotations
+
+|5 |`blemish` |19,678
+|2 |`illness` |10,327
+|9 |`pedicel` |1,311
+|3 |`gangrene` |929
+|7 |`artifact` |576
+|6 |`dark_style_remains` |572
+|4 |`mould` |352
+|1 |`image_quality` |6
+|8 |`condition` |2
+|===
+
+As shown in the table above, the dataset creator used these categories to annotate the data.
+However, the categories describe three different types of image attributes, which must first be distinguished.
+Therefore, I divided them into three groups.
+
+The first group represents visible signs of an unhealthy or damaged lemon, such as disease, blemishes, and mould.
+These categories can therefore be treated as genuine indicators of the lemon's condition.
+
+.Group 1: categories that indicate a bad lemon
+[cols="1,3,6",options="header"]
+|===
+|ID |Category |Meaning
+
+|2 |`illness` |Sick lemon, signs of disease or rot on the skin
+|3 |`gangrene` |Dead, dark, rotting patches on the peel, serious damage
+|4 |`mould` |Fuzzy mould growing on the peel (usually green or white)
+|5 |`blemish` |Small marks on the peel, the lemon is fine on the inside
+|===
+
+The second group describes residues left on the lemon after it was picked.
+Categories 6 and 9 do not indicate poor lemon health and can therefore be associated with healthy lemons.
+
+.Group 2: categories that just show part of a lemon
+[cols="1,3,6",options="header"]
+|===
+|ID |Category |Meaning
+
+|6 |`dark_style_remains` |A small dark spot at the bottom, left over from the lemon's flower
+|9 |`pedicel` |The little stem at the top of the lemon, just a part of the fruit
+|===
+
+The third group describes the photograph itself rather than the lemon.
+For example, these categories may indicate poor image quality or camera-related artifacts that do not belong to the lemon.
+
+.Group 3: categories that describe the photo, not the lemon
+[cols="1,3,6",options="header"]
+|===
+|ID |Category |Meaning
+
+|1 |`image_quality` |Blurry or dark picture
+|7 |`artifact` |Something in the photo that isn't the lemon (sticker, reflection, label)
+|===
+
+Finally, category 8, labelled `condition`, appeared only twice in the dataset.
+Due to its extremely limited use, this category was removed.
+
+=== What the Model Really Decides
+
+This model does not diagnose whole lemons as healthy or sick.
+It looks at one photo and decides whether a defect is visible in that image.
+The same lemon can look clean from one angle and show a blemish from another, so the label belongs to the photo, not to the lemon.
+
+== Preparing the Data
+
+// Code: 02_preprocessing.ipynb and the start of 03_model.ipynb
+// 1. Why split by lemon and not by photo?
+// 2. The three sets: 1691 training, 545 validation, 439 test photos
+// 3. Load, resize, shuffle, batch, prefetch
+// 4. What does the shape (32, 180, 180, 3) mean?
+// 5. Normalizing. From your old draft:
+// Your pixels are numbers from 0 to 255 (0 is black, 255 is full brightness).
+// Normalizing means squashing them into a small, consistent range, usually 0 to 1, by dividing every pixel by 255.
+// Big numbers can make training unstable or slow. Small, consistent inputs help the model learn faster and more reliably.
+
+== A Simple Baseline
+
+// Code: 03_model.ipynb, DummyClassifier
+// 1. It always guesses "defective". Why is 97% accuracy useless here?
+// 2. What are precision and recall?
+
+== Building the CNN
+
+// Code: 03_model.ipynb, keras.Sequential
+// What is each layer for? One sentence per layer.
+
+== Training the CNN
+
+// Code: 03_model.ipynb, compile, class_weight, fit
+// 1. What do the loss, the optimizer and class_weight do?
+// 2. Show assets/training_curves.png. What do the curves tell you?
+
+== Results
+
+// 1. Table: baseline vs CNN on the test set
+// 2. 5 of 11 healthy photos found, 78 defective ones wrongly called healthy. Why?
+
+== Limitations
+
+// 1. Only 35 lemons, only 11 healthy photos in the test set
+// 2. blemish counts as defective, dark_style_remains as healthy: your decisions
+
+== Conclusion
+
+// What did you build, what surprised you, what could the reader try next?
+
+== Sources
+
+// Lemon dataset, TensorFlow tutorials (links are in the comments of 03_model.ipynb), Keras docs
