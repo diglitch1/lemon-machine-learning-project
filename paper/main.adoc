@@ -3,6 +3,7 @@ Divyanshi Gupta
 :toc:
 :toclevels: 2
 :source-highlighter: rouge
+:doctype: book
 
 // Lines starting with // are notes for you. They never show up in the PDF.
 

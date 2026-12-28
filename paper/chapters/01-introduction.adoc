@@ -1,23 +1,27 @@
-When life gives you lemons, build a CNN.
+When life gives you lemons, you build a CNN.
 
-In this guide we will do exactly that.
+In this guide we will be focusing on doing exactly that.
 We will build and train a convolutional neural network (CNN), a type of neural network that is often used for images.
-At the end, you will have a model that looks at a photo of a lemon and decides whether it looks healthy or has a visible defect, like mould or a blemish.
+At the end, you will have a model that looks at a photo of a lemon and decides whether the lemon in it looks healthy or unhealthy, based on visual markers like mould or blemishes.
 
-To train it, we will use the lemon dataset, which contains 2,690 photos of real lemons.
-Why I chose this dataset, and why it is trickier than it looks, is explained in <<Understanding the Data>>.
+To train it, we will use the https://github.com/softwaremill/lemon-dataset[lemon dataset], which contains 2,690 photos of real lemons.
+It was published in 2020 by Maciej Adamiak from the software company SoftwareMill.
+The company https://softwaremill.com/case-study/lemon-quality-control-dataset-case-study[worked together with Amplus], a Polish producer and distributor of fruit and vegetables, to find out how software could help with checking the quality of fruit.
 
-This guide is for beginners.
-You should know some basic Python, but you don't need any experience with neural networks.
+It would of course be easier to use a dataset that is already clean and ready to use.
+But in the real world you rarely stumble upon one of those, so I chose this one on purpose.
+No worries, we will walk through the cleaning together in <<Understanding the Data>>, so you will also learn a bit of pandas along the way.
 
 === Why Keras?
 
 Keras is a Python library for building neural networks.
-It runs on top of TensorFlow, which does the heavy calculations in the background.
+It runs on top of TensorFlow, a machine learning library (by Google).
+You describe what your network should look like in Keras, and TensorFlow does the maths behind it.
+For example, it calculates how wrong the model's guesses are and how the model has to change to get better.
 
-You could also write everything in TensorFlow directly, but then you would have to take care of many more details yourself.
-With Keras, you stack the layers of your network on top of each other, almost like building blocks, and training starts with a single function call.
-This makes it a good choice for a first CNN.
+You could also write all of this in TensorFlow directly, but then you would have to program many steps yourself, like the loop that trains the model.
+In Keras, a network is a list of layers, and you train it by calling `model.fit()`.
+That is why I would recommend it for your first CNN.
 
 === What You Need
 
@@ -27,10 +31,11 @@ This makes it a good choice for a first CNN.
 ** `tensorflow`, which already includes Keras
 ** `scikit-learn` for splitting the data and checking the results
 ** `pandas` for working with tables
-** `matplotlib` for drawing images and charts
-** `pillow` for opening a single photo
+** `pillow` for opening single photos
+** `matplotlib` for showing several photos at once and drawing the training curves
 
 You don't need a graphics card.
 I trained the model on a normal laptop, and it only took a few minutes.
+If your computer is too slow, you can use https://colab.research.google.com[Google Colab], which runs notebooks in your browser for free.
 
 // TODO: add the link to the GitHub repo once it is public
