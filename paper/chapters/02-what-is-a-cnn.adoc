@@ -1,0 +1,3 @@
+// 1. Why are images hard? (180 x 180 x 3 = 97,200 numbers per photo)
+// 2. What does a convolution do?
+// 3. What does pooling do?

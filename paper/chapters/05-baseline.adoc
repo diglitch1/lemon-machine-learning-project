@@ -1,0 +1,3 @@
+// Code: 03_model.ipynb, DummyClassifier
+// 1. It always guesses "defective". Why is 97% accuracy useless here?
+// 2. What are precision and recall?

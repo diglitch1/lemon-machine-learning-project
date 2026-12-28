@@ -1,0 +1,2 @@
+// 1. Only 35 lemons, only 11 healthy photos in the test set
+// 2. blemish counts as defective, dark_style_remains as healthy: your decisions

@@ -1,0 +1,2 @@
+// 1. Table: baseline vs CNN on the test set
+// 2. 5 of 11 healthy photos found, 78 defective ones wrongly called healthy. Why?

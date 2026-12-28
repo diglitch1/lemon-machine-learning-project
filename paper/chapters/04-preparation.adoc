@@ -1,0 +1,9 @@
+// Code: 02_preprocessing.ipynb and the start of 03_model.ipynb
+// 1. Why split by lemon and not by photo?
+// 2. The three sets: 1691 training, 545 validation, 439 test photos
+// 3. Load, resize, shuffle, batch, prefetch
+// 4. What does the shape (32, 180, 180, 3) mean?
+// 5. Normalizing. From your old draft:
+// Your pixels are numbers from 0 to 255 (0 is black, 255 is full brightness).
+// Normalizing means squashing them into a small, consistent range, usually 0 to 1, by dividing every pixel by 255.
+// Big numbers can make training unstable or slow. Small, consistent inputs help the model learn faster and more reliably.

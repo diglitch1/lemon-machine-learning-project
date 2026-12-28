@@ -1,0 +1,2 @@
+// Code: 03_model.ipynb, keras.Sequential
+// What is each layer for? One sentence per layer.

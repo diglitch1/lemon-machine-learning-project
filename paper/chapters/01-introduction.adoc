@@ -1,0 +1,4 @@
+// 1. What will the reader have built at the end?
+// 2. Why Keras?
+// 3. What do they need? (Python 3.12, TensorFlow, scikit-learn, pandas, matplotlib)
+// 4. Link to your GitHub repo
