@@ -1,3 +1,90 @@
-// Code: 03_model.ipynb, compile, class_weight, fit
-// 1. What do the loss, the optimizer and class_weight do?
-// 2. Show assets/training_curves.png. What do the curves tell you?
+ifndef::imagesdir[:imagesdir: ..]
+
+Right now our model has almost 4 million random numbers, so it's just guessing.
+During training it looks at the photos, checks how wrong it was and changes its numbers a tiny bit, over and over again.
+
+=== Preparing the Training
+
+First we have to tell Keras how it should train:
+
+[source,python]
+----
+model.compile(
+    optimizer='adam',
+    loss='binary_crossentropy',
+    metrics=['accuracy',
+             tf.keras.metrics.Precision(name='precision'),
+             tf.keras.metrics.Recall(name='recall')]
+)
+----
+
+The *loss* is a number that says how wrong the model is, so the lower the better.
+We use binary cross-entropy, because we only have two possible answers:
+
+ Loss = -(y * log(p) + (1 - y) * log(1 - p))
+
+Here `y` is the real answer (1 for healthy, 0 for unhealthy) and `p` is what the model predicted.
+If the model is 90% sure that a lemon is healthy and it's right, the loss is only 0.11.
+If it's wrong, the loss is 2.30, so being very sure and wrong gets punished a lot.
+
+The *optimizer* is the part that changes the numbers in the model to make the loss smaller.
+Adam is a popular one and works well without changing any settings.
+
+The *metrics* are only there for us, so we can watch how the model is doing.
+
+=== Class Weights
+
+We still have our problem with the imbalanced data.
+If we don't do anything about it, the model could just learn to always say "unhealthy", like our baseline.
+
+That's why we use class weights, which make some mistakes count more than others:
+
+ weight = all photos / (2 * photos of this class)
+
+[source,python]
+----
+total = len(train)
+n_healthy = train["is_healthy"].sum()
+
+class_weight = {
+    0: total / (2 * (total - n_healthy)),  # unhealthy: 0.54
+    1: total / (2 * n_healthy)             # healthy: 7.23
+}
+----
+
+So a mistake on a healthy photo now counts about 13 times as much as one on an unhealthy photo.
+The formula is from the https://www.tensorflow.org/tutorials/structured_data/imbalanced_data#class_weights[TensorFlow tutorial for imbalanced data].
+
+=== Let's Train!
+
+[source,python]
+----
+history = model.fit(
+    train_ds,
+    validation_data=val_ds,
+    epochs=10,
+    class_weight=class_weight
+)
+----
+
+One epoch means that the model has seen every training photo once, so with 10 epochs it sees each of them 10 times.
+On my laptop, one epoch took about 20 seconds.
+
+After every epoch, Keras also tests the model on the validation set.
+The model doesn't learn from these photos, so they show us how it does on lemons it has never seen before:
+
+.Loss and recall during training
+image::assets/training_curves.png["training curves",align=center,pdfwidth=90%]
+
+On the training photos (blue) everything looks great.
+The loss goes down, and at the end the model finds 95% of the healthy photos.
+
+On the validation photos (orange) it's a different story.
+The recall starts at 73%, but only because the model called most of the photos healthy in the first epoch.
+After that it keeps falling, and in the last epoch the model doesn't find a single healthy photo.
+
+This is called *overfitting*.
+The model has learned the training photos by heart, but not what a healthy lemon looks like in general.
+That's not a big surprise, because it has almost 4 million parameters and only saw 117 healthy photos.
+
+NOTE: The model starts with random numbers, so your results will look a bit different from mine.

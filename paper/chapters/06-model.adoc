@@ -33,7 +33,7 @@ image::assets/model.png["model",align=center,pdfwidth=95%]
 === Finding Patterns
 
 `Input` tells the model what our photos look like: 180 x 180 pixels with 3 colours.
-`Rescaling` normalizes (all the pixels are between 0 and 1)
+`Rescaling` normalizes the pixels, so they are all between 0 and 1.
 
 Then we have three blocks, and each one has a `Conv2D` and a `MaxPooling2D` layer.
 `Conv2D` moves its filters over the image, and `activation='relu'` turns all the negative scores into 0:
@@ -48,7 +48,7 @@ The later ones combine them, and since there are a lot more possible combination
 
 
 After the third block we have 64 feature maps with 22 x 22 scores each.
-But we don't want feature maps, we want to know wetaher its healthy or not.
+But we don't want feature maps, we want to know whether it's healthy or not.
 
 `Flatten` puts all the scores into one long list, so 22 x 22 x 64 = 30,976 numbers.
 
