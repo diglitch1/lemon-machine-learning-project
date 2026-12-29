@@ -1,5 +1,5 @@
 = Starter Guide to Keras: Training Your First CNN
-Divyanshi Gupta 
+Divyanshi Gupta, 5EHIF
 :toc:
 :toclevels: 2
 :source-highlighter: rouge
