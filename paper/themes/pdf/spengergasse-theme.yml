@@ -50,7 +50,7 @@ toc:
   background_image: image:Page.svg[pdfwidth=100%]
 page:
   layout: portrait
-  margin: [25mm, 20mm, 15mm, 20mm]
+  margin: [25mm, 20mm, 25mm, 20mm]
   size: A4
 vertical_rhythm: $base_line_height_length
 prose:

@@ -104,10 +104,10 @@ image::assets/almost_same.png["almost same",align=center,pdfwidth=70%]
 You can barely tell them apart.
 If the left one is in the training set and the right one is in the test set, the model has basically already seen the test photo.
 It could just remember the lemon and say it's unhealthy without actually looking for mould on the lemon itself.
-This would mena that our model is overfitting and therefor would have a great score, while being quite stupid.
+This would mean that our model is overfitting, but it would still get a great score, while being quite stupid.
 
-To avoid tis knd of data leakage , we'll split the lemons and not the photos, so all the photos of one lemon need to end up in the same set.
-Here we will use the lemon ID. 
+To avoid this kind of data leakage, we'll split the lemons and not the photos, so all the photos of one lemon need to end up in the same set.
+Here we will use the lemon ID.
 The code for this is in `02_preprocessing.ipynb`.
 First we put the file name, the lemon ID and our healthy/unhealthy answer into one table:
 

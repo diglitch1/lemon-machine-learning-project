@@ -1,2 +1,88 @@
-// Code: 03_model.ipynb, keras.Sequential
-// What is each layer for? One sentence per layer.
+ifndef::imagesdir[:imagesdir: ..]
+
+Now we finally get to build our CNN.
+You already know the most important parts from <<What Is a CNN?>>, so now we only have to put them together.
+
+In Keras, a model is a list of layers.
+The photo goes in at the top, and every layer passes its result on to the next one.
+We are still in `03_model.ipynb`, and the model is based on the https://www.tensorflow.org/tutorials/images/classification#create_the_model[TensorFlow tutorial for image classification]:
+
+[source,python]
+----
+from tensorflow.keras import layers
+
+model = tf.keras.Sequential([
+    tf.keras.Input(shape=(180, 180, 3)),
+    layers.Rescaling(1./255),
+
+    layers.Conv2D(16, 3, padding='same', activation='relu'),
+    layers.MaxPooling2D(),
+    layers.Conv2D(32, 3, padding='same', activation='relu'),
+    layers.MaxPooling2D(),
+    layers.Conv2D(64, 3, padding='same', activation='relu'),
+    layers.MaxPooling2D(),
+
+    layers.Flatten(),
+    layers.Dense(128, activation='relu'),
+    layers.Dense(1, activation='sigmoid')
+])
+----
+
+.Our model
+image::assets/model.png["model",align=center,pdfwidth=100%]
+
+=== Finding Patterns
+
+`Input` tells the model what our photos look like: 180 x 180 pixels with 3 colours.
+`Rescaling` does the normalizing from the last chapter, so all the pixels are between 0 and 1.
+
+Then we have three blocks, and each one has a `Conv2D` and a `MaxPooling2D` layer.
+`Conv2D` moves its filters over the image, and `activation='relu'` turns all the negative scores into 0:
+
+ ReLU(x) = max(0, x)
+
+After that, `MaxPooling2D` makes the feature maps half as wide and half as high.
+
+You can see in the picture that the image gets smaller with every block, but the number of filters doubles from 16 to 32 to 64.
+The first block only looks for simple things like edges.
+The later ones combine them, and since there are a lot more possible combinations than edges, they get more filters.
+
+=== Making a Decision
+
+After the third block we have 64 feature maps with 22 x 22 scores each.
+But we don't want feature maps, we want one answer.
+
+`Flatten` puts all the scores into one long list, so 22 x 22 x 64 = 30,976 numbers.
+
+`Dense(128)` is a layer with 128 neurons.
+Each neuron looks at all the 30,976 numbers and decides which ones are important, by multiplying each of them with a weight and adding everything up.
+
+`Dense(1)` is the last neuron, and it gives us the answer.
+Its result could be any number, so we use the sigmoid function to turn it into a number between 0 and 1:
+
+ sigmoid(x) = 1 / (1 + e^-x)
+
+This number tells us how sure the model is that the lemon is healthy.
+If it's above 0.5 we count the photo as healthy, otherwise as unhealthy.
+
+=== How Big Is Our Model?
+
+With `model.summary()` you can see every layer and how many parameters it has.
+Parameters are all the numbers that the model has to learn, so the numbers in the filters and the weights of the neurons.
+
+.Parameters per layer
+[cols="3,3,2",options="header"]
+|===
+|Layer |Output |Parameters
+
+|`Conv2D(16)` |180 x 180 x 16 |448
+|`Conv2D(32)` |90 x 90 x 32 |4,640
+|`Conv2D(64)` |45 x 45 x 64 |18,496
+|`Dense(128)` |128 |3,965,056
+|`Dense(1)` |1 |129
+|===
+
+The other layers don't have any, because they don't learn anything.
+
+Together that's 3,988,769 parameters, and almost all of them are in `Dense(128)`, because each of its 128 neurons needs a weight for all the 30,976 numbers.
+That is a lot for only 1,691 training photos, and we will see in the next chapter what this leads to.

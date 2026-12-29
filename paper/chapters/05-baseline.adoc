@@ -28,9 +28,10 @@ With `fit`, the baseline only counts the answers in the training set: 1,574 time
 It ignores the IDs completely.
 We only pass them because `fit` and `predict` always expect some kind of input, and it could be anything else too.
 
-=== Result
+=== Result of the baseline
 
-To see what it actually got right, we will use a confusion matrix
+To see what it actually got right, we will use a confusion matrix:
+
 [source,python]
 ----
 print(confusion_matrix(test["is_healthy"], guesses))

@@ -7,6 +7,7 @@
 === Tutorials and Tools
 
 * TensorFlow: https://www.tensorflow.org/tutorials/load_data/images[Load and preprocess images]
+* TensorFlow: https://www.tensorflow.org/tutorials/images/classification[Image classification]
 * scikit-learn: https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html[DummyClassifier]
 * Polo Club of Data Science: https://poloclub.github.io/cnn-explainer/[CNN Explainer]
 * StatQuest with Josh Starmer: https://www.youtube.com/watch?v=HGwBXDKFk9I[Image Classification with Convolutional Neural Networks (CNNs)]
