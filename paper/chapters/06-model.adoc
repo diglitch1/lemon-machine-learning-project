@@ -1,7 +1,6 @@
 ifndef::imagesdir[:imagesdir: ..]
 
-Now we finally get to build our CNN.
-You already know the most important parts from <<What Is a CNN?>>, so now we only have to put them together.
+=== Builidng the CNN
 
 In Keras, a model is a list of layers.
 The photo goes in at the top, and every layer passes its result on to the next one.
@@ -29,12 +28,12 @@ model = tf.keras.Sequential([
 ----
 
 .Our model
-image::assets/model.png["model",align=center,pdfwidth=100%]
+image::assets/model.png["model",align=center,pdfwidth=95%]
 
 === Finding Patterns
 
 `Input` tells the model what our photos look like: 180 x 180 pixels with 3 colours.
-`Rescaling` does the normalizing from the last chapter, so all the pixels are between 0 and 1.
+`Rescaling` normalizes (all the pixels are between 0 and 1)
 
 Then we have three blocks, and each one has a `Conv2D` and a `MaxPooling2D` layer.
 `Conv2D` moves its filters over the image, and `activation='relu'` turns all the negative scores into 0:
@@ -47,10 +46,9 @@ You can see in the picture that the image gets smaller with every block, but the
 The first block only looks for simple things like edges.
 The later ones combine them, and since there are a lot more possible combinations than edges, they get more filters.
 
-=== Making a Decision
 
 After the third block we have 64 feature maps with 22 x 22 scores each.
-But we don't want feature maps, we want one answer.
+But we don't want feature maps, we want to know wetaher its healthy or not.
 
 `Flatten` puts all the scores into one long list, so 22 x 22 x 64 = 30,976 numbers.
 
@@ -85,4 +83,4 @@ Parameters are all the numbers that the model has to learn, so the numbers in th
 The other layers don't have any, because they don't learn anything.
 
 Together that's 3,988,769 parameters, and almost all of them are in `Dense(128)`, because each of its 128 neurons needs a weight for all the 30,976 numbers.
-That is a lot for only 1,691 training photos, and we will see in the next chapter what this leads to.
+That is a lot for only 1,691 training photos.

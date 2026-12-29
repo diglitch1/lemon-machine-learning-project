@@ -68,7 +68,7 @@ This means that someone drew a line around every single spot on the lemon.
 Every spot is one annotation, and it belongs to a category like `mould` or `blemish`.
 
 .The same photo without and with annotations
-image::assets/annotations.png["annotations",align=center,pdfwidth=100%]
+image::assets/annotations.png["annotations",align=center,pdfwidth=85%]
 
 As you can see, one lemon can have many annotations, and they can even be from different categories.
 This one has 10: 5 `illness`, 2 `blemish`, 1 `mould`, 1 `gangrene` and 1 `pedicel`.

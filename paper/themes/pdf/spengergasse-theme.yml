@@ -28,7 +28,8 @@ base:
   align: justify
   font_family: Noto Serif
   font_color: $brand_text_color
-  line_height_length: 20
+  font_size: 10
+  line_height_length: 14
   line_height: $base_line_height_length / $base_font_size
 title_page:
   text_align: left
@@ -50,23 +51,32 @@ toc:
   background_image: image:Page.svg[pdfwidth=100%]
 page:
   layout: portrait
-  margin: [25mm, 20mm, 25mm, 20mm]
+  margin: [23mm, 20mm, 21mm, 20mm]
   size: A4
-vertical_rhythm: $base_line_height_length
+vertical_rhythm: 7
 prose:
+  margin_bottom: 7
   text_transform: justify
 block:
-  margin_top: 6
-  margin_bottom: 6
+  margin_top: 5
+  margin_bottom: 8
 heading:
   font_color: $brand_primary_color
-  font_size: 18
+  h2_font_size: 18
+  h3_font_size: 13
+  h4_font_size: 11
+  margin_top: 8
+  min_height_after: 40
+  chapter:
+    break_before: auto
   font_style: bold
   line_height: 1.2
-  margin_bottom: $vertical_rhythm
+  margin_bottom: 5
   image_vertical_align: top
 link:
   font_color: $brand_link_color
+list:
+  item_spacing: 3
 outline_list:
   indent: $base_font_size * 1.5
 header:
@@ -99,11 +109,14 @@ image:
   align: center
 table:
   caption_side: bottom
+  font_size: 9
+  cell:
+    padding: [2, 4, 3, 4]
 caption:
   side: left
   side: bottom
   font_color: $brand_primary_color
-  font_size: 10
+  font_size: 9
 literal:
   font_color: $brand_literal_color
   font_family: Knack
@@ -114,3 +127,6 @@ conum:
   line_height: 4 / 3
 code:
   font_family: Knack
+  font_size: 8.5
+  line_height: 1.2
+  padding: [6, 8, 6, 8]

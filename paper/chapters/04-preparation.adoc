@@ -73,7 +73,7 @@ Believe it or not, this is the same lemon:
 
 [#two-sides]
 .Two photos of lemon 0020
-image::assets/same_lemon.png["same lemon",align=center,pdfwidth=70%]
+image::assets/same_lemon.png["same lemon",align=center,pdfwidth=50%]
 
 When life gives you a lemon, look at it from all perspectives.
 
@@ -99,7 +99,7 @@ But often the lemon was only turned by 15 degrees between two photos, and then t
 
 [#almost-same]
 .The same lemon, turned by 15 degrees
-image::assets/almost_same.png["almost same",align=center,pdfwidth=70%]
+image::assets/almost_same.png["almost same",align=center,pdfwidth=50%]
 
 You can barely tell them apart.
 If the left one is in the training set and the right one is in the test set, the model has basically already seen the test photo.
