@@ -5,4 +5,4 @@ For example, if your dataset has such a big imbalance, it's very difficult to tr
 We only had 143 healthy photos, and even with class weights our CNN just found 5 of the 11 in the test set.
 We also saw that a high accuracy can be misleading, because our baseline got 97% without looking at a single photo.
 
-But if you made it through the cleaning, the rest was easy peasy lemon squeezy.
+But if you made it through the cleaning, the rest was hopefully easy peasy lemon squeezy.
