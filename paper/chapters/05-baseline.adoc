@@ -37,11 +37,11 @@ To see what it actually got right, we will use a confusion matrix:
 print(confusion_matrix(test["is_healthy"], guesses))
 ----
 
-it compares the predictions of the model with the real answers.
+It compares the predictions of the model with the real answers.
 "Positive" is the class we are looking for, which is healthy in our case, and "negative" is unhealthy:
 
 .Confusion matrix of the baseline
-image::assets/confusion_baseline.png["confusion matrix",align=center,pdfwidth=42%]
+image::assets/confusion_baseline.png["confusion matrix",align=center,pdfwidth=36%]
 
 The green fields are the photos it got right, and the red ones are its mistakes.
 It got all 428 unhealthy photos right, but it didn't find a single one of the 11 healthy ones.

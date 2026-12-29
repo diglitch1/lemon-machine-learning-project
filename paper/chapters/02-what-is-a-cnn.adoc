@@ -13,7 +13,7 @@ These numbers represent how much red, green & blue (RGB) is in each pixel, and t
 If all three are 0 then the pixel is black, and if all three are 255 it's white.
 
 .A mouldy lemon up close
-image::assets/pixels.png["pixels",align=center,pdfwidth=70%]
+image::assets/pixels.png["pixels",align=center,pdfwidth=55%]
 
 In the figure above we zoomed into a small part of the mould.
 On the top left we are still looking at a healthy part of the lemon, therefore it's yellow.

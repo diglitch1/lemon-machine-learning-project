@@ -121,21 +121,8 @@ named = annotations.merge(categories, on="category_id")
 print(named["name"].value_counts())
 ----
 
-.Number of annotations per category
-[cols="1,3,2",options="header"]
-|===
-|ID |Category |Annotations
-
-|5 |`blemish` |19,678
-|2 |`illness` |10,327
-|9 |`pedicel` |1,311
-|3 |`gangrene` |929
-|7 |`artifact` |576
-|6 |`dark_style_remains` |572
-|4 |`mould` |352
-|1 |`image_quality` |6
-|8 |`condition` |2
-|===
+By far the most common ones are `blemish` with 19,678 and `illness` with 10,327 annotations.
+You can find the other numbers in the table below.
 
 === What do the categories mean?
 
@@ -145,43 +132,25 @@ So some of the meanings below are in my own words.
 
 What drove me crazy is that the annotations don't just tell you if a lemon is good or bad.
 They also mark random things that you can see on a normal lemon, like the stem, and some of them aren't even about the lemon.
-I sorted them into three groups.
+So I sorted them into three groups:
 
-The first group shows the actual defects.
-If a photo has at least one of these, we count it as unhealthy.
+* *Defect*: something is wrong with the lemon. If a photo has at least one of these, we count it as unhealthy.
+* *Part*: a normal part of the lemon, so a photo that only has these still counts as healthy.
+* *Photo*: about the photo and not the lemon, so we don't need it.
 
-.Group 1: categories that indicate a bad lemon
-[cols="1,3,6",options="header"]
+.What the categories mean
+[cols="1,5,3,2,11",options="header"]
 |===
-|ID |Category |Meaning
+|ID |Category |Annotations |Group |Meaning
 
-|2 |`illness` |Sick lemon, signs of disease or rot on the skin
-|3 |`gangrene` |Dead, dark, rotting patches on the peel, serious damage
-|4 |`mould` |Fuzzy mould growing on the peel (usually green or white)
-|5 |`blemish` |Small marks on the peel, the lemon is fine on the inside
-|===
-
-The second group just shows normal parts of a lemon.
-A photo that only has these still counts as healthy.
-
-.Group 2: categories that just show part of a lemon
-[cols="1,3,6",options="header"]
-|===
-|ID |Category |Meaning
-
-|6 |`dark_style_remains` |A small dark spot at the bottom, left over from the lemon's flower
-|9 |`pedicel` |The little stem at the top of the lemon, just a part of the fruit
-|===
-
-The third group is about the photo and not the lemon, so we don't need it.
-
-.Group 3: categories that describe the photo, not the lemon
-[cols="1,3,6",options="header"]
-|===
-|ID |Category |Meaning
-
-|1 |`image_quality` |Something is wrong with the photo, for example it's blurry or cropped
-|7 |`artifact` |Something in the photo that doesn't belong to the lemon, caused by wrong image processing
+|2 |`illness` |10,327 |Defect |Sick lemon, signs of disease or rot on the skin
+|3 |`gangrene` |929 |Defect |Dead, dark, rotting patches on the peel, serious damage
+|4 |`mould` |352 |Defect |Fuzzy mould growing on the peel (usually green or white)
+|5 |`blemish` |19,678 |Defect |Small marks on the peel, the lemon is fine on the inside
+|6 |`dark_style_remains` |572 |Part |A small dark spot at the bottom, left over from the lemon's flower
+|9 |`pedicel` |1,311 |Part |The little stem at the top of the lemon
+|1 |`image_quality` |6 |Photo |Something is wrong with the photo, for example it's blurry or cropped
+|7 |`artifact` |576 |Photo |Something that doesn't belong to the lemon, caused by wrong image processing
 |===
 
 That leaves us with category 8, `condition`.

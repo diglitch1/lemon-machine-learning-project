@@ -13,7 +13,7 @@ print(confusion_matrix(test["is_healthy"], guesses))
 `predict` gives us a number between 0 and 1 for every photo, and everything above 0.5 counts as healthy.
 
 .Confusion matrix of our CNN
-image::assets/confusion_cnn.png["confusion matrix of the CNN",align=center,pdfwidth=42%]
+image::assets/confusion_cnn.png["confusion matrix of the CNN",align=center,pdfwidth=36%]
 
 We can use the same formulas as before:
 

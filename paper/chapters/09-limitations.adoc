@@ -1,2 +1,12 @@
-// 1. Only 35 lemons, only 11 healthy photos in the test set
-// 2. blemish counts as defective, dark_style_remains as healthy: your decisions
+Our model isn't great, and most of that comes down to the data:
+
+* *There are only 35 lemons.* 2,690 photos sound like a lot, but most of them show the same few lemons from slightly different angles.
+* *There are too few healthy photos.* The model only had 117 to learn from, and the 11 in the test set come from just 3 lemons. With so few photos, our results also depend a lot on luck.
+* *Blemishes count as unhealthy.* 582 photos have nothing but a `blemish`, so just small marks on the peel. If we counted those as healthy, we would have 725 healthy photos and not only 143. That was my decision, and you could also decide differently.
+
+If you want to improve the model, you could try these things:
+
+* Use fewer neurons in the `Dense` layer, so the model can't remember as much.
+* Stop the training earlier, before the model starts to overfit.
+* Flip and rotate the healthy photos to get more of them, which is called data augmentation.
+* Use a model that was already trained on millions of images and only adapt it to lemons, which is called transfer learning.

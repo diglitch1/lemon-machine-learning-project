@@ -1,6 +1,6 @@
 ifndef::imagesdir[:imagesdir: ..]
 
-=== Builidng the CNN
+=== The Model
 
 In Keras, a model is a list of layers.
 The photo goes in at the top, and every layer passes its result on to the next one.

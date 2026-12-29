@@ -74,7 +74,7 @@ After every epoch, Keras also tests the model on the validation set.
 The model doesn't learn from these photos, so they show us how it does on lemons it has never seen before:
 
 .Loss and recall during training
-image::assets/training_curves.png["training curves",align=center,pdfwidth=90%]
+image::assets/training_curves.png["training curves",align=center,pdfwidth=75%]
 
 On the training photos (blue) everything looks great.
 The loss goes down, and at the end the model finds 95% of the healthy photos.

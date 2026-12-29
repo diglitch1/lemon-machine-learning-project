@@ -5,6 +5,7 @@ Divyanshi Gupta
 :source-highlighter: rouge
 :imagesdir: .
 :doctype: book
+:title-page-background-image: image:assets/cover_lemon.png[fit=none,pdfwidth=75%,position=bottom center]
 
 // Lines starting with // are notes for you. They never show up in the PDF.
 
