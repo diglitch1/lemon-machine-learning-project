@@ -1,2 +1,43 @@
-// 1. Table: baseline vs CNN on the test set
-// 2. 5 of 11 healthy photos found, 78 defective ones wrongly called healthy. Why?
+ifndef::imagesdir[:imagesdir: ..]
+
+Now it's time for the test set, which our model has never seen before:
+
+[source,python]
+----
+probabilities = model.predict(test_ds)
+guesses = probabilities.flatten() > 0.5
+
+print(confusion_matrix(test["is_healthy"], guesses))
+----
+
+`predict` gives us a number between 0 and 1 for every photo, and everything above 0.5 counts as healthy.
+
+.Confusion matrix of our CNN
+image::assets/confusion_cnn.png["confusion matrix of the CNN",align=center,pdfwidth=42%]
+
+We can use the same formulas as before:
+
+ Accuracy  = (5 + 350) / 439 = 0.81
+ Recall    = 5 / (5 + 6)     = 0.45
+ Precision = 5 / (5 + 78)    = 0.06
+
+.Baseline vs. CNN
+[cols="3,2,2",options="header"]
+|===
+| |Baseline |CNN
+
+|Accuracy |97% |81%
+|Recall |0% |45%
+|Precision |- |6%
+|Healthy photos found |0 of 11 |5 of 11
+|===
+
+If we only looked at the accuracy, the baseline would win.
+But our CNN found 5 of the 11 healthy photos, and the baseline didn't find any.
+
+The precision shows us the biggest problem.
+The model claimed healthy 83 times, but it was only right 5 times.
+The other 78 photos show a lemon with a defect, so you shouldn't use this model to decide which lemons you buy.
+
+This matches what we saw during the training.
+The model remembered its training photos, so it has a hard time with new lemons.
