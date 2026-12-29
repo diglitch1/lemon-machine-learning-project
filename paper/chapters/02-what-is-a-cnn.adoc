@@ -1,3 +1,144 @@
-// 1. Why are images hard? (180 x 180 x 3 = 97,200 numbers per photo)
-// 2. What does a convolution do?
-// 3. What does pooling do?
+ifndef::imagesdir[:imagesdir: ..]
+
+When you, me or Mr. Unger see a lemon growing white and blue-greenish fuzz, we know that it isn't safe to eat.
+Our brain recognises this pattern as mould, and thanks to evolution, mould means danger to us.
+Even though a computer doesn't process images the way we do, a CNN works in a similar way.
+First it tries to notice small patterns like edges, and then it puts them together to find bigger ones, like a mouldy spot.
+And like every good model, it needs a lot of data to be able to tell things apart and make good predictions.
+
+=== What a Computer Sees
+
+Your computer sees an image as a table of numbers.
+These numbers represent how much red, green & blue (RGB) is in each pixel, and they range from 0 to 255.
+If all three are 0 then the pixel is black, and if all three are 255 it's white.
+
+.A mouldy lemon up close
+image::assets/pixels.png["pixels",align=center,pdfwidth=95%]
+
+In the figure above we zoomed into a small part of the mould.
+On the top left we are still looking at a healthy part of the lemon, therefore it's yellow.
+On the bottom right it's already part of the mould, so the pixel is more blue.
+
+We could hard code this and tell the computer that every shade of blue or green is mould.
+But that wouldn't work, because a green pixel could also be the stem, and a dark one could just be a shadow.
+One pixel is clearly not enough to know what we are looking at, so we also need to consider the pixels around it.
+
+=== Filters
+
+To find patterns in an image, a CNN uses filters.
+A filter is a small grid of numbers, in our specific case 3 x 3.
+We drag it over the entire image, and at every spot it gives us a score that says how well its pattern fits there.
+
+.How a filter moves
+image::assets/filter_steps.png["filter steps",align=center,pdfwidth=100%]
+
+The red square is our filter.
+It starts in the top left corner and then moves to the right by only 1 pixel, so two of its three columns cover the same pixels as before.
+This is on purpose, because otherwise we could miss a pattern that sits right between two spots.
+When it reaches the end of the row, it goes back to the left and one pixel down.
+
+==== Where does the score come from?
+
+Let's say we want to find the edge of a lemon.
+An edge is a place where the colour suddenly changes, for example from the dark background to the bright lemon.
+To keep it simple, we use a black and white image, where every pixel is just one number: low is dark and high is bright.
+
+.Edge vs. no edge
+image::assets/filter.png["filter",align=center,pdfwidth=90%]
+
+We lay the filter on top of the pixels, multiply the numbers that are on top of each other, and add up all 9 results.
+
+In the first row of the picture, the left side is dark and the right side is bright.
+The -1 only gets small numbers and the 1 gets big ones, so we end up with 570.
+In the second row all the pixels are the same, so the -200 and the 200 cancel each other out and we get 0.
+So a high score means a pattern was found, and 0 means the opposite.
+
+==== What does a filter look for?
+
+That depends on the 9 numbers inside it.
+Our filter has the -1s on the left and the 1s on the right, so it gives a high score when it's dark on the left and bright on the right.
+On a lemon, that's the left side.
+
+Now we turn the filter, so that the -1s are at the top and the 1s are at the bottom.
+This time it gives a high score when it's dark above and bright below, and that's the top of the lemon.
+
+.Same lemon, two filters
+image::assets/two_filters.png["two filters",align=center,pdfwidth=80%]
+
+The images on the right are made out of all the scores.
+Every pixel is one score, and the brighter it is, the higher the score.
+An image like this is called a feature map!
+
+Thankfully we don't have to find the right numbers ourselves.
+Every filter starts off with random numbers.
+During training the model makes guesses, checks how wrong it was, and changes the numbers a tiny bit so that the next guess is better.
+After doing this many times, the filters look for things that actually help with our lemons.
+
+Moving a filter over an image like this is called a convolution, so now you know what the C in CNN means.
+
+=== Pooling
+
+All our images are 180 x 180 pixels.
+The filter gives us one score for every pixel, so one feature map has:
+
+ 180 x 180 = 32,400 scores
+
+(At the border the filter would stick out of the image, so Keras adds a frame of zeros around it.)
+
+And that is only one filter, but our first layer will have 16 of them:
+
+ 32,400 x 16 = 518,400 scores
+
+That is a lot of numbers for one single lemon, so we make the feature maps smaller.
+This is called pooling.
+There are different ways to do it, and we will use max pooling, (fyi: "max" == maximum).
+
+.Max pooling
+image::assets/pooling.png["pooling",align=center,pdfwidth=70%]
+
+Take a look at the yellow square, which has the scores 1, 3, 2 and 9.
+Max pooling only keeps the biggest one, so the 9 stays and the other three go.
+Then it does the same with the blue, the green and the pink square, and 16 scores turn into 4.
+
+But why can we just throw scores away?
+Remember that a high score means that the pattern was found.
+The 9 already tells us that there is an edge in this corner, and the 1, 2 and 3 don't add anything to that.
+We only lose the exact pixel of where it's at. 
+
+For our feature map this means:
+
+ 90 x 90 = 8,100 scores
+
+=== All Together on a Lemon
+
+Here you can see both steps on a real lemon:
+
+.The lemon, its feature map and the result after pooling
+image::assets/convolution.png["convolution",align=center,pdfwidth=100%]
+
+The filter found the left side of the lemon, because the image goes from dark to bright there.
+On the right side it goes from bright to dark, so the scores are negative.
+We don't need those, so they get turned into 0, which is why the right side stays black.
+This is called ReLU.
+
+The last image looks blurrier because it only has 90 x 90 pixels, but you can still see the edge.
+
+You don't have to program any of this yourself, because Keras already did it for us.
+Everything in this chapter is only two lines of code:
+
+[source,python]
+----
+layers.Conv2D(16, 3, padding='same', activation='relu')  # 16 filters, each 3 x 3
+layers.MaxPooling2D()                                    # makes the feature maps smaller
+----
+
+Don't worry about running them yet, we will use them in <<Building the CNN>>.
+
+Of course an edge alone doesn't tell us if a lemon is healthy.
+That is why our first layer will have 16 filters and not just one, and each of them can learn a different pattern.
+The second layer then looks at the feature maps of the first one and not at the photo itself, so it can combine edges into bigger things, like the outline of a brown spot.
+At the end, the model uses all of this to decide between healthy and unhealthy.
+
+If you want to play around with this yourself, I can recommend the https://poloclub.github.io/cnn-explainer/[CNN Explainer].
+You can click through a whole CNN there and watch the filters move.
+If you would rather watch a video, Josh Starmer has a great video where he explains CNNs step by step: https://www.youtube.com/watch?v=HGwBXDKFk9I[StatQuest]. #welovejoshstarmer

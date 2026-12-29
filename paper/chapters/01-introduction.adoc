@@ -1,3 +1,5 @@
+ifndef::imagesdir[:imagesdir: ..]
+
 When life gives you lemons, you build a CNN.
 
 In this guide we will be focusing on doing exactly that.
@@ -7,6 +9,12 @@ At the end, you will have a model that looks at a photo of a lemon and decides w
 To train it, we will use the https://github.com/softwaremill/lemon-dataset[lemon dataset], which contains 2,690 photos of real lemons.
 It was published in 2020 by Maciej Adamiak from the software company SoftwareMill.
 The company https://softwaremill.com/case-study/lemon-quality-control-dataset-case-study[worked together with Amplus], a Polish producer and distributor of fruit and vegetables, to find out how software could help with checking the quality of fruit.
+
+.1 healthy lemon & the 4 kinds of defects
+image::assets/lemon_kinds.png["lemons",align=center,pdfwidth=100%]
+
+These five photos show what we will be working with.
+We will take a closer look at each kind of defect in <<Understanding the Data>>.
 
 It would of course be easier to use a dataset that is already clean and ready to use.
 But in the real world you rarely stumble upon one of those, so I chose this one on purpose.
