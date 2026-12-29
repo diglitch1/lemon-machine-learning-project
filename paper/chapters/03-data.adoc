@@ -1,27 +1,124 @@
-Most CNN tutorials use clean datasets, and MNIST is a classic.
-In this project, however, we will use the https://github.com/softwaremill/lemon-dataset[lemon dataset].
-This dataset was made to tackle the problem of fruit quality control.
-Although it looks promising at first glance, it isn't as good as it seems, but we will cross that bridge when we come to it.
+ifndef::imagesdir[:imagesdir: ..]
 
-=== Understanding the Data
+Most starter guides for CNNs use clean datasets that are easy to work with, like MNIST (images of handwritten numbers).
+As mentioned before, ours isn't the cleanest one, and it's also a bit harder to understand.
+There is a README, but it leaves a lot of questions open, for example how many photos there are per lemon or what is inside the annotation file.
+So before we can build anything, we have to find that out ourselves.
+This will be quite sour (badum tskkk).
 
-To understand why I did what I did, we will take a look at what the data looks like.
+=== The Dataset
 
-==== Reading the Image File Name
+The entire dataset consists of 2,690 photos, but that doesn't mean that there are 2,690 lemons.
+In reality there are only 35.
+Some lemons were photographed more often than others, one of them only 5 times and another one 197 times, but on average it's about 77 photos per lemon.
 
-Take `images/0003_A_V_165_A.jpg` as an example.
-The first number, `0003`, is an ID for the physical lemon.
-The parts after it describe the individual shot, such as the angle (`165`) and the position of the photo (the last `A`).
+To know which photo belongs to which lemon, you have to understand the file name, e.g. `images/0003_A_V_165_A.jpg`:
 
-Each lemon was photographed multiple times, from different angles and in various lighting conditions.
-A single fruit therefore generated around 77 images on average.
-In reality, there are only 35 lemons, which generated 2,690 images.
+* `0003` is the ID of the lemon
+* `165` is the angle it was photographed from
+* the last `A` is the position of the photo
 
-==== Understanding the Annotations
+The README of the dataset doesn't explain the other two letters, but we don't need them anyway.
 
-There are a total of 33,753 annotations.
-The annotation scheme is harder to use than it looks.
-It mixes three different kinds of labels together, which we have to untangle before we can use it.
+IMPORTANT: Remember the lemon ID, because we will use it to split the data later on.
+
+=== Loading the Data
+
+This is also the part where we will learn pandas basics, so buckle up
+
+Everything we need to know about the photos is in one file, `data/lemon-dataset/annotations/instances_default.json`.
+If you open it, you will find these three lists (there are two more, but you can forget them):
+
+* `images`: one entry for every photo, with its ID and file name
+* `annotations`: one entry for every spot that was marked on a lemon
+* `categories`: the names of the defects, e.g. category 4 is `mould`
+
+We load the file and turn each list into a pandas table, which is called a DataFrame:
+
+[source,python]
+----
+import json
+import pandas as pd
+
+with open("data/lemon-dataset/annotations/instances_default.json") as file:
+    data = json.load(file)
+
+images = pd.DataFrame(data["images"])
+annotations = pd.DataFrame(data["annotations"])
+categories = pd.DataFrame(data["categories"])
+----
+
+Now we can check the numbers from above ourselves.
+The lemon ID is always at the same place in the file name (characters 7 to 10), so we can cut it out and count how many different ones there are:
+
+[source,python]
+----
+print(len(images))  # 2690 photos
+
+images["lemon_id"] = images["file_name"].str[7:11]
+print(images["lemon_id"].nunique())              # 35 lemons
+print(images["lemon_id"].value_counts().mean())  # about 77 photos per lemon
+----
+
+=== Annotations
+
+According to the README, all of these photos were annotated by hand with a tool called https://github.com/cvat-ai/cvat[CVAT].
+This means that someone drew a line around every single spot on the lemon.
+Every spot is one annotation, and it belongs to a category like `mould` or `blemish`.
+
+.The same photo without and with annotations
+image::assets/annotations.png["annotations",align=center,pdfwidth=100%]
+
+As you can see, one lemon can have many annotations, and they can even be from different categories.
+This one has 10: 5 `illness`, 2 `blemish`, 1 `mould`, 1 `gangrene` and 1 `pedicel`.
+
+In the JSON file, a single annotation looks like this (I shortened the numbers):
+
+[source,json]
+----
+{
+  "id": 1,
+  "image_id": 0,
+  "category_id": 9,
+  "segmentation": [[ ... ]],
+  "bbox": [157, 604, 27, 39],
+  "area": 539,
+  "iscrowd": 0
+}
+----
+
+The README doesn't explain any of this, it only says that the file is in the https://cocodataset.org/#format-data[COCO format].
+So here is what it all means:
+
+.What is inside an annotation
+[cols="2,6",options="header"]
+|===
+|Name |Meaning
+
+|`id` |The number of this annotation
+|`image_id` |The photo it belongs to
+|`category_id` |What kind of spot it is
+|`segmentation` |The points of the line that was drawn around the spot
+|`bbox` |A box around the spot: how far it is from the left and from the top, then its width and height (in pixels)
+|`area` |How big the spot is (in pixels)
+|`iscrowd` |If it marks a whole group of things at once, we don't need it
+|===
+
+What makes this confusing is that photos, annotations and categories all have their own `id`.
+So the `image_id` of an annotation is the `id` in the list of images, and the `category_id` is the `id` in the list of categories.
+Our example is therefore on photo 0 (`images/0001_A_H_0_A.jpg`) and has category 9, which is `pedicel`.
+
+To see how many there are, we count the rows of the table.
+For the number per category we first have to add the names with `merge`, because the annotations only know the ID:
+
+[source,python]
+----
+print(len(annotations))  # 33753 annotations
+
+categories = categories.rename(columns={"id": "category_id"})
+named = annotations.merge(categories, on="category_id")
+print(named["name"].value_counts())
+----
 
 .Number of annotations per category
 [cols="1,3,2",options="header"]
@@ -39,12 +136,18 @@ It mixes three different kinds of labels together, which we have to untangle bef
 |8 |`condition` |2
 |===
 
-As shown in the table above, the dataset creator used these categories to annotate the data.
-However, the categories describe three different types of image attributes, which must first be distinguished.
-Therefore, I divided them into three groups.
+=== What do the categories mean?
 
-The first group represents visible signs of an unhealthy or damaged lemon, such as disease, blemishes, and mould.
-These categories can therefore be treated as genuine indicators of the lemon's condition.
+At first it looks like the dataset has documented everything properly.
+But if you take a closer look, the README doesn't describe `illness`, `gangrene`, `mould` and `blemish` at all, it only shows example photos.
+So some of the meanings below are in my own words.
+
+What drove me crazy is that the annotations don't just tell you if a lemon is good or bad.
+They also mark random things that you can see on a normal lemon, like the stem, and some of them aren't even about the lemon.
+I sorted them into three groups.
+
+The first group shows the actual defects.
+If a photo has at least one of these, we count it as unhealthy.
 
 .Group 1: categories that indicate a bad lemon
 [cols="1,3,6",options="header"]
@@ -57,8 +160,8 @@ These categories can therefore be treated as genuine indicators of the lemon's c
 |5 |`blemish` |Small marks on the peel, the lemon is fine on the inside
 |===
 
-The second group describes residues left on the lemon after it was picked.
-Categories 6 and 9 do not indicate poor lemon health and can therefore be associated with healthy lemons.
+The second group just shows normal parts of a lemon.
+A photo that only has these still counts as healthy.
 
 .Group 2: categories that just show part of a lemon
 [cols="1,3,6",options="header"]
@@ -69,23 +172,16 @@ Categories 6 and 9 do not indicate poor lemon health and can therefore be associ
 |9 |`pedicel` |The little stem at the top of the lemon, just a part of the fruit
 |===
 
-The third group describes the photograph itself rather than the lemon.
-For example, these categories may indicate poor image quality or camera-related artifacts that do not belong to the lemon.
+The third group is about the photo and not the lemon, so we don't need it.
 
 .Group 3: categories that describe the photo, not the lemon
 [cols="1,3,6",options="header"]
 |===
 |ID |Category |Meaning
 
-|1 |`image_quality` |Blurry or dark picture
-|7 |`artifact` |Something in the photo that isn't the lemon (sticker, reflection, label)
+|1 |`image_quality` |Something is wrong with the photo, for example it's blurry or cropped
+|7 |`artifact` |Something in the photo that doesn't belong to the lemon, caused by wrong image processing
 |===
 
-Finally, category 8, labelled `condition`, appeared only twice in the dataset.
-Due to its extremely limited use, this category was removed.
-
-=== What the Model Really Decides
-
-This model does not diagnose whole lemons as healthy or sick.
-It looks at one photo and decides whether a defect is visible in that image.
-The same lemon can look clean from one angle and show a blemish from another, so the label belongs to the photo, not to the lemon.
+That leaves us with category 8, `condition`.
+It was only used twice in the whole dataset, so we don't need it either.

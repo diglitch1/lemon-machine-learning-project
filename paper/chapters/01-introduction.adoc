@@ -18,7 +18,7 @@ We will take a closer look at each kind of defect in <<Understanding the Data>>.
 
 It would of course be easier to use a dataset that is already clean and ready to use.
 But in the real world you rarely stumble upon one of those, so I chose this one on purpose.
-No worries, we will walk through the cleaning together in <<Understanding the Data>>, so you will also learn a bit of pandas along the way.
+No worries, we will walk through the cleaning together in <<Preparing the Data>>, so you will also learn a bit of pandas along the way.
 
 === Why Keras?
 
