@@ -7,7 +7,7 @@ During training it looks at the photos, checks how wrong it was and changes its 
 
 First we have to tell Keras how it should train:
 
-[source,python]
+[source%unbreakable,python]
 ----
 model.compile(
     optimizer='adam',

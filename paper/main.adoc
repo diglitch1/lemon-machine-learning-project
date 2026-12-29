@@ -24,6 +24,8 @@ include::chapters/04-preparation.adoc[]
 == A Simple Baseline
 include::chapters/05-baseline.adoc[]
 
+<<<
+
 == Building the CNN
 include::chapters/06-model.adoc[]
 
