@@ -48,7 +48,9 @@ If your computer is too slow, you can use https://colab.research.google.com[Goog
 
 === The Code
 
-All the code is in three Jupyter notebooks, and we will go through them in this order:
+You can find all the code on GitHub: https://github.com/diglitch1/lemon-machine-learning-project
+
+It's in three Jupyter notebooks, and we will go through them in this order:
 
 . `01_data_cleaning.ipynb`: we look at the data and clean it
 . `02_preprocessing.ipynb`: we split the lemons into training, validation and test set
@@ -56,5 +58,3 @@ All the code is in three Jupyter notebooks, and we will go through them in this 
 
 I shortened some of the code in this guide so it's easier to read, but it does the same thing.
 At the start of each part, I will tell you which notebook we are in.
-
-// TODO: add the link to the GitHub repo once it is public
