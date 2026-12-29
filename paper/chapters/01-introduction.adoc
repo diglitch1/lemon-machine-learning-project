@@ -46,4 +46,15 @@ You don't need a graphics card.
 I trained the model on a normal laptop, and it only took a few minutes.
 If your computer is too slow, you can use https://colab.research.google.com[Google Colab], which runs notebooks in your browser for free.
 
+=== The Code
+
+All the code is in three Jupyter notebooks, and we will go through them in this order:
+
+. `01_data_cleaning.ipynb`: we look at the data and clean it
+. `02_preprocessing.ipynb`: we split the lemons into training, validation and test set
+. `03_model.ipynb`: we load the photos, build the model, train it and look at the results
+
+I shortened some of the code in this guide so it's easier to read, but it does the same thing.
+At the start of each part, I will tell you which notebook we are in.
+
 // TODO: add the link to the GitHub repo once it is public

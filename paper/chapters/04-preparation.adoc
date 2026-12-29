@@ -1,9 +1,217 @@
-// Code: 02_preprocessing.ipynb and the start of 03_model.ipynb
-// 1. Why split by lemon and not by photo?
-// 2. The three sets: 1691 training, 545 validation, 439 test photos
-// 3. Load, resize, shuffle, batch, prefetch
-// 4. What does the shape (32, 180, 180, 3) mean?
-// 5. Normalizing. From your old draft:
-// Your pixels are numbers from 0 to 255 (0 is black, 255 is full brightness).
-// Normalizing means squashing them into a small, consistent range, usually 0 to 1, by dividing every pixel by 255.
-// Big numbers can make training unstable or slow. Small, consistent inputs help the model learn faster and more reliably.
+ifndef::imagesdir[:imagesdir: ..]
+
+=== Cleaning the Data
+
+Cleaning this dataset was the most challenging part, but no worries, we will fight this fight together.
+We are still in `01_data_cleaning.ipynb`.
+
+Our model has to decide whether a lemon is healthy or not.
+For that we don't need to know where a spot is on the lemon, we only need to know which kinds of spots there are and what they indicate, so which group they belong to.
+
+First we remove the categories that don't tell us anything about the lemon, so `image_quality` (1), `artifact` (7) and `condition` (8):
+
+[source,python]
+----
+annotations = annotations[~annotations["category_id"].isin([1, 7, 8])]
+----
+
+`isin` finds all the rows with these categories, and the `~` in front means "not", so we keep everything else.
+
+Right now every annotation has its own row.
+The mouldy lemon from the last chapter has 10 annotations, so it also takes up 10 rows.
+What we want is one row per photo, with all of its annotations in it.
+For that we use `crosstab`, which counts how often each category appears in each photo:
+
+[source,python]
+----
+counts = pd.crosstab(annotations["image_id"], annotations["category_id"])
+----
+
+Every photo is now one row, and every category is one column.
+This is the row of our mouldy lemon.
+
+.One photo after crosstab
+[cols="1,3,2",options="header"]
+|===
+|ID |Category |How many
+
+|2 |`illness` |5
+|3 |`gangrene` |1
+|4 |`mould` |1
+|5 |`blemish` |2
+|6 |`dark_style_remains` |0
+|9 |`pedicel` |1
+|===
+
+In pandas you only see the IDs (2, 3, 4, 5, 6 and 9) as column names, so I added what they stand for.
+
+Now we add up the four defects (2, 3, 4 and 5).
+For a healthy lemon the result would be 0, because there is nothing wrong with it.
+Ours has 5 + 1 + 1 + 2 = 9, so it's unhealthy.
+The `pedicel` doesn't count, because every lemon grows on a stem.
+
+In pandas we can do this for all the photos at once:
+
+[source,python]
+----
+healthy = counts[[2, 3, 4, 5]].sum(axis=1) == 0  # axis=1 adds up each row
+
+print("healthy:", healthy.sum())       # 143
+print("unhealthy:", (~healthy).sum())  # 2532
+----
+
+Only 143 photos are healthy, and about 95% are unhealthy.
+This is called an imbalanced dataset, and it will cause us some trouble later on, because the model sees far more unhealthy than healthy lemons.
+
+NOTE: We started with 2,690 photos, but 143 + 2,532 is only 2,675.
+The missing 15 photos only had annotations from the categories we removed, so they got removed too.
+
+=== 2 Sides of a lemon
+
+Take a look at these two photos.
+Believe it or not, this is the same lemon:
+
+[#two-sides]
+.Two photos of lemon 0020
+image::assets/same_lemon.png["same lemon",align=center,pdfwidth=70%]
+
+When life gives you a lemon, look at it from all perspectives.
+
+If you only looked at the left photo, you would say that the lemon is healthy, and if you only looked at the right one, you would say that it's unhealthy.
+But it's the same lemon, and because we can see both sides, we know that it's not healthy.
+Our model can't do that.
+It only gets one photo at a time, so it can only rate the side that it sees and not every perspective of the lemon.
+
+=== Splitting the Data
+
+We can't use all of our photos for training, because we also need some to check if the model learned anything (the test split).
+So we split them into three sets:
+
+* *Training set*: the photos the model learns from
+* *Validation set*: the photos we use to check on the model during training
+* *Test set*: the photos we only use once at the very end
+
+The easiest way would be to mix all the photos and split them randomly.
+But we have about 77 photos per lemon, so photos of the same lemon would end up in different sets.
+
+For the two photos in xref:two-sides[xrefstyle=short] that wouldn't be a big problem, because they look completely different and even have different answers.
+But often the lemon was only turned by 15 degrees between two photos, and then they look like this:
+
+[#almost-same]
+.The same lemon, turned by 15 degrees
+image::assets/almost_same.png["almost same",align=center,pdfwidth=70%]
+
+You can barely tell them apart.
+If the left one is in the training set and the right one is in the test set, the model has basically already seen the test photo.
+It could just remember the lemon and say it's unhealthy without actually looking for mould on the lemon itself.
+This would mena that our model is overfitting and therefor would have a great score, while being quite stupid.
+
+To avoid tis knd of data leakage , we'll split the lemons and not the photos, so all the photos of one lemon need to end up in the same set.
+Here we will use the lemon ID. 
+The code for this is in `02_preprocessing.ipynb`.
+First we put the file name, the lemon ID and our healthy/unhealthy answer into one table:
+
+[source,python]
+----
+photos = images.merge(healthy.rename("is_healthy"), left_on="id", right_index=True)
+photos["path"] = "data/lemon-dataset/" + photos["file_name"]
+----
+
+Then we split the list of lemons with `train_test_split` from scikit-learn.
+It can only split into two parts, so we use it twice:
+
+[source,python]
+----
+from sklearn.model_selection import train_test_split
+
+lemons = photos["lemon_id"].unique()
+train_lemons, test_lemons = train_test_split(lemons, test_size=0.2, random_state=42)
+train_lemons, val_lemons = train_test_split(train_lemons, test_size=0.25, random_state=42)
+
+train = photos[photos["lemon_id"].isin(train_lemons)]
+val = photos[photos["lemon_id"].isin(val_lemons)]
+test = photos[photos["lemon_id"].isin(test_lemons)]
+----
+
+`random_state=42` makes sure that you get the same split as me.
+You could use any number, you just have to use the same one every time.
+
+Fun fact: 42 is so popular because of the book _The Hitchhiker's Guide to the Galaxy_, where it's the answer to life, the universe and everything.
+Even AI models love it.
+If you ask them for a random number, they often pick 42, probably because it shows up so much in their training data.
+If you want to know more about that, you can read https://arxiv.org/abs/2604.06543[The Illusion of Stochasticity in LLMs].
+
+.Our three sets
+[cols="2,1,1,1",options="header"]
+|===
+|Set |Lemons |Photos |Healthy photos
+
+|Training |21 |1,691 |117
+|Validation |7 |545 |15
+|Test |7 |439 |11
+|===
+
+As you can see, there are only 11 healthy photos in the test set.
+That's not a lot, so keep it in mind when we get to the results.
+
+=== Loading the Photos
+
+Now we move on to the last notebook, `03_model.ipynb`.
+So far we only have a table with file names, but the model needs the actual pixels.
+The code for this is based on the https://www.tensorflow.org/tutorials/load_data/images[TensorFlow tutorial for loading images].
+
+This function opens one photo and makes it smaller, from 1056 x 1056 to 180 x 180 pixels, because that's a lot faster to train with:
+
+[source,python]
+----
+import tensorflow as tf
+
+def load_photo(path, label):
+    photo = tf.io.read_file(path)
+    photo = tf.io.decode_jpeg(photo, channels=3)  # 3 colours: red, green, blue
+    photo = tf.image.resize(photo, [180, 180])
+    return photo, tf.cast(label, tf.float32)      # True becomes 1, False becomes 0
+----
+
+Now we use it on all three sets:
+
+[source,python]
+----
+def make_dataset(table):
+    return tf.data.Dataset.from_tensor_slices((table["path"], table["is_healthy"]))
+
+train_ds = make_dataset(train).shuffle(len(train)).map(load_photo).batch(32)
+val_ds = make_dataset(val).map(load_photo).batch(32)
+test_ds = make_dataset(test).map(load_photo).batch(32)
+----
+
+There are three new things in here:
+
+* `shuffle` mixes the photos.
+In our table all the photos of one lemon are next to each other, so without it the model would see the same lemon over and over again and then move on to the next one.
+We only need this for training, because the order doesn't matter when we just check the model.
+* `map` takes a function and uses it on every single entry.
+We give it `load_photo`, so every file name turns into an actual photo.
+* `batch` puts 32 photos into one group.
+The model looks at one group, changes its filters a tiny bit, and then gets the next one.
+All 1,691 photos at once would need a lot of memory, and with only one photo at a time the model would change its filters after every single photo, which is slow and a bit chaotic.
+
+To check if it worked, we look at the shape of the first batch:
+
+[source,python]
+----
+for batch, labels in train_ds.take(1):
+    print(batch.shape)  # (32, 180, 180, 3)
+----
+
+That means 32 photos, each 180 pixels high and 180 pixels wide, with 3 colours.
+
+=== Normalizing
+
+There's one last thing.
+Our pixels are still numbers from 0 to 255, and big numbers like that can make the training slow or unstable.
+So we divide every pixel by 255, and then they are all between 0 and 1.
+This is called normalizing.
+
+We don't have to do it here though, because Keras has a layer for it, `layers.Rescaling(1./255)`.
+We will simply put it at the start of our model.

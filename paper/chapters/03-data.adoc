@@ -4,7 +4,7 @@ Most starter guides for CNNs use clean datasets that are easy to work with, like
 As mentioned before, ours isn't the cleanest one, and it's also a bit harder to understand.
 There is a README, but it leaves a lot of questions open, for example how many photos there are per lemon or what is inside the annotation file.
 So before we can build anything, we have to find that out ourselves.
-This will be quite sour (badum tskkk).
+This will be quite a sour ride (badum tskkk).
 
 === The Dataset
 
@@ -24,7 +24,8 @@ IMPORTANT: Remember the lemon ID, because we will use it to split the data later
 
 === Loading the Data
 
-This is also the part where we will learn pandas basics, so buckle up
+This is also the part where we will learn pandas basics, so buckle up!
+The code for this chapter is in `01_data_cleaning.ipynb`.
 
 Everything we need to know about the photos is in one file, `data/lemon-dataset/annotations/instances_default.json`.
 If you open it, you will find these three lists (there are two more, but you can forget them):

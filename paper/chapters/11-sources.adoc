@@ -1,1 +1,18 @@
-// Lemon dataset, TensorFlow tutorials (links are in the comments of 03_model.ipynb), Keras docs
+=== Dataset
+
+* Maciej Adamiak, SoftwareMill (2020): https://github.com/softwaremill/lemon-dataset[Lemons quality control dataset], DOI: 10.5281/zenodo.3965568
+* SoftwareMill: https://softwaremill.com/case-study/lemon-quality-control-dataset-case-study[Lemon quality control dataset case study]
+* COCO: https://cocodataset.org/#format-data[Data format]
+
+=== Tutorials and Tools
+
+* TensorFlow: https://www.tensorflow.org/tutorials/load_data/images[Load and preprocess images]
+* Polo Club of Data Science: https://poloclub.github.io/cnn-explainer/[CNN Explainer]
+* StatQuest with Josh Starmer: https://www.youtube.com/watch?v=HGwBXDKFk9I[Image Classification with Convolutional Neural Networks (CNNs)]
+
+=== Papers and Books
+
+* Xiangming Gu et al. (2026): https://arxiv.org/abs/2604.06543[The Illusion of Stochasticity in LLMs]
+* Douglas Adams (1979): The Hitchhiker's Guide to the Galaxy
+
+// add when we write the modelling chapters: TensorFlow image classification + imbalanced data tutorials (links are in 03_model.ipynb), Keras docs
